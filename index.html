@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CollatzPrime — Infinity Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ═══ Header ═══ -->
+  <header id="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-symbol">∞</span>
+        <span class="logo-text">Collatz<span class="accent">Prime</span></span>
+      </div>
+      <span class="header-tagline">Mimicking Infinity</span>
+    </div>
+    <nav class="header-tabs" id="navTabs">
+      <button class="tab active" data-tab="trajectory">Trajectories</button>
+      <button class="tab" data-tab="residue">Residue Classes</button>
+      <button class="tab" data-tab="stopping">Stopping Times</button>
+      <button class="tab" data-tab="tree">Inverse Tree</button>
+      <button class="tab" data-tab="syracuse">Syracuse Map</button>
+      <button class="tab" data-tab="density">Density Analysis</button>
+    </nav>
+  </header>
+
+  <!-- ═══ Tab Panels ═══ -->
+  <main id="main">
+
+    <!-- ─── TAB 1: Trajectory Visualizer ─── -->
+    <section class="tab-panel active" id="panel-trajectory">
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="trajInput">Starting Number</label>
+          <input type="number" id="trajInput" value="27" min="1" step="1">
+        </div>
+        <div class="control-group">
+          <label for="trajScale">Y-Axis Scale</label>
+          <select id="trajScale">
+            <option value="linear">Linear</option>
+            <option value="log" selected>Logarithmic</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btnRunTrajectory">Run Sequence</button>
+        <button class="btn-secondary" id="btnCompare">+ Compare</button>
+      </div>
+      <div class="viz-container">
+        <canvas id="trajCanvas"></canvas>
+      </div>
+      <div class="stats-row" id="trajStats"></div>
+    </section>
+
+    <!-- ─── TAB 2: Residue Class Engine ─── -->
+    <section class="tab-panel" id="panel-residue">
+      <div class="panel-intro">
+        <h3>Mimicking Infinity</h3>
+        <p>Instead of testing one number at a time, we analyze <strong>entire infinite classes</strong> simultaneously.
+        Every integer belongs to a residue class mod 2<sup>k</sup>. We trace what happens to the <em>whole class</em>
+        under Collatz iterations — proving behavior for infinitely many numbers at once.</p>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="residueMod">Modulus 2^k, k =</label>
+          <input type="number" id="residueMod" value="4" min="1" max="20" step="1">
+        </div>
+        <div class="control-group">
+          <label for="residueSteps">Iterations</label>
+          <input type="number" id="residueSteps" value="6" min="1" max="50" step="1">
+        </div>
+        <button class="btn-primary" id="btnRunResidue">Analyze Classes</button>
+      </div>
+      <div class="residue-grid" id="residueGrid"></div>
+      <div class="residue-summary" id="residueSummary"></div>
+    </section>
+
+    <!-- ─── TAB 3: Stopping Time Heatmap ─── -->
+    <section class="tab-panel" id="panel-stopping">
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="stopRangeStart">Range Start</label>
+          <input type="number" id="stopRangeStart" value="1" min="1" step="1">
+        </div>
+        <div class="control-group">
+          <label for="stopRangeEnd">Range End</label>
+          <input type="number" id="stopRangeEnd" value="10000" min="2" step="1">
+        </div>
+        <div class="control-group">
+          <label for="stopMode">Display</label>
+          <select id="stopMode">
+            <option value="scatter">Scatter Plot</option>
+            <option value="histogram">Histogram</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btnRunStopping">Compute</button>
+      </div>
+      <div class="viz-container">
+        <canvas id="stopCanvas"></canvas>
+      </div>
+      <div class="stats-row" id="stopStats"></div>
+    </section>
+
+    <!-- ─── TAB 4: Inverse Collatz Tree ─── -->
+    <section class="tab-panel" id="panel-tree">
+      <div class="panel-intro">
+        <h3>The Collatz Tree (Inverted)</h3>
+        <p>Starting from 1, we build the tree <em>backwards</em> — asking "which numbers lead here?"
+        For any n, its predecessors are: <strong>2n</strong> (always), and <strong>(n-1)/3</strong> (if n ≡ 1 mod 3 and (n-1)/3 is odd).
+        If this tree reaches every positive integer, the conjecture is true.</p>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="treeDepth">Tree Depth</label>
+          <input type="number" id="treeDepth" value="14" min="1" max="25" step="1">
+        </div>
+        <div class="control-group">
+          <label for="treeRoot">Root</label>
+          <input type="number" id="treeRoot" value="1" min="1" step="1">
+        </div>
+        <button class="btn-primary" id="btnRunTree">Build Tree</button>
+      </div>
+      <div class="viz-container tree-viz">
+        <canvas id="treeCanvas"></canvas>
+      </div>
+      <div class="stats-row" id="treeStats"></div>
+    </section>
+
+    <!-- ─── TAB 5: Syracuse (Compressed) Map ─── -->
+    <section class="tab-panel" id="panel-syracuse">
+      <div class="panel-intro">
+        <h3>The Syracuse Acceleration</h3>
+        <p>The standard Collatz map on odd numbers: T(n) = (3n+1) / 2<sup>v</sup> where v is the 2-adic valuation of 3n+1.
+        This skips all the even steps and shows the "real" dynamics — odd number to odd number.
+        The multiplication factor per step is 3/2<sup>v</sup>. If the geometric mean of 3/2<sup>v</sup> &lt; 1,
+        sequences shrink on average.</p>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="syrInput">Starting Odd Number</label>
+          <input type="number" id="syrInput" value="27" min="1" step="2">
+        </div>
+        <div class="control-group">
+          <label for="syrRange">Batch Range (odds up to)</label>
+          <input type="number" id="syrRange" value="9999" min="1" step="2">
+        </div>
+        <button class="btn-primary" id="btnRunSyracuse">Analyze</button>
+      </div>
+      <div class="syracuse-dual">
+        <div class="viz-container">
+          <canvas id="syrCanvas"></canvas>
+        </div>
+        <div class="syr-stats-panel" id="syrStatsPanel"></div>
+      </div>
+    </section>
+
+    <!-- ─── TAB 6: Density Analysis ─── -->
+    <section class="tab-panel" id="panel-density">
+      <div class="panel-intro">
+        <h3>Tao's Density Lens</h3>
+        <p>Terence Tao proved (2019) that <em>almost all</em> Collatz orbits attain almost bounded values.
+        The key insight: for a random odd number, the 2-adic valuation v of 3n+1 follows a geometric distribution.
+        The expected log-ratio per Syracuse step is log(3) - E[v]·log(2) = log(3) - 2·log(2) ≈ -0.2877,
+        meaning sequences <strong>shrink on average by ~25% per odd step</strong>. We verify this empirically.</p>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="densRange">Sample Size</label>
+          <input type="number" id="densRange" value="100000" min="1000" step="1000">
+        </div>
+        <button class="btn-primary" id="btnRunDensity">Run Analysis</button>
+      </div>
+      <div class="density-grid">
+        <div class="viz-container">
+          <canvas id="densCanvas1"></canvas>
+        </div>
+        <div class="viz-container">
+          <canvas id="densCanvas2"></canvas>
+        </div>
+      </div>
+      <div class="stats-row" id="densStats"></div>
+    </section>
+
+  </main>
+
+  <!-- ═══ Footer ═══ -->
+  <footer id="footer">
+    <span>CollatzPrime — Computational exploration of the 3n+1 problem</span>
+    <span class="footer-right">The conjecture remains unproven. This tool explores — it does not claim to solve.</span>
+  </footer>
+
+  <script src="js/collatz-engine.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
